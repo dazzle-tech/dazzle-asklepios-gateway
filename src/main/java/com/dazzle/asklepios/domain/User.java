@@ -106,6 +106,9 @@ public class User extends AbstractAuditingEntity<Long> implements Serializable {
     @Column("can_collect_zero_payment")
     private boolean canCollectZeroPayment;
 
+    @Column("can_settle_claim_account")
+    private boolean canSettleClaimAccount;
+
     @Column("gender")
     private Gender gender;
 

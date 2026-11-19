@@ -81,6 +81,7 @@ public class AdminUserDTO implements Serializable {
     private boolean canCancelServiceBeforeInvoice;
     private boolean canEditSubmittedPrescription;
     private boolean canCollectZeroPayment;
+    private boolean canSettleClaimAccount;
 
     public AdminUserDTO() {
     }
@@ -118,6 +119,7 @@ public class AdminUserDTO implements Serializable {
         this.canCancelServiceBeforeInvoice = user.isCanCancelServiceBeforeInvoice();
         this.canEditSubmittedPrescription = user.isCanEditSubmittedPrescription();
         this.canCollectZeroPayment = user.isCanCollectZeroPayment();
+        this.canSettleClaimAccount = user.isCanSettleClaimAccount();
     }
 
 }

@@ -1460,4 +1460,14 @@
            relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/claim_WaseelIntegration/2026110301_claim_request_approved_amount.xml"
            relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/appUser/2026111901_add_can_settle_claim_account.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/claim_WaseelIntegration/2026111902_claim_request_account_settlement.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/claim_WaseelIntegration/2026111903_claim_waseel_response_log.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/claim_WaseelIntegration/2026111905_claim_item_payer_decision.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/claim_WaseelIntegration/2026111906_zatca_claim_invoice.xml"
+           relativeToChangelogFile="false"/>
 </databaseChangeLog>

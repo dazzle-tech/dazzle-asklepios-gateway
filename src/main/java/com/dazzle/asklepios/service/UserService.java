@@ -107,7 +107,8 @@ public class UserService {
                 user.isCanReturnClaimForResubmit(),
                 user.isCanCancelServiceBeforeInvoice(),
                 user.isCanEditSubmittedPrescription(),
-                user.isCanCollectZeroPayment()
+                user.isCanCollectZeroPayment(),
+                user.isCanSettleClaimAccount()
             ));
     }
 
@@ -127,6 +128,7 @@ public class UserService {
                 user.setCanCancelServiceBeforeInvoice(accessDTO.isCanCancelServiceBeforeInvoice());
                 user.setCanEditSubmittedPrescription(accessDTO.isCanEditSubmittedPrescription());
                 user.setCanCollectZeroPayment(accessDTO.isCanCollectZeroPayment());
+                user.setCanSettleClaimAccount(accessDTO.isCanSettleClaimAccount());
 
                 return user;
             })
@@ -138,7 +140,8 @@ public class UserService {
                 user.isCanReturnClaimForResubmit(),
                 user.isCanCancelServiceBeforeInvoice(),
                 user.isCanEditSubmittedPrescription(),
-                user.isCanCollectZeroPayment()
+                user.isCanCollectZeroPayment(),
+                user.isCanSettleClaimAccount()
             ));
     }
 
