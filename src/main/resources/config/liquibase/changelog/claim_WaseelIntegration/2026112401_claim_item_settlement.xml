@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+      http://www.liquibase.org/xml/ns/dbchangelog
+      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!--
+    A claim account is settled item by item: each item records when and by whom it was settled.
+    The claim itself is settled once every item is.
+  -->
+  <changeSet id="2026112401_claim_item_settlement" author="Batool_Bushra">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <columnExists tableName="claim_item" columnName="settled_at"/>
+      </not>
+    </preConditions>
+
+    <addColumn tableName="claim_item">
+      <column name="settled_at" type="timestamp"/>
+      <column name="settled_by" type="varchar(50)"/>
+    </addColumn>
+  </changeSet>
+
+  <!-- Claims settled before item settlement existed were settled as a whole: their items take the claim's settlement. -->
+  <changeSet id="2026112401_claim_item_settlement_backfill" author="Batool_Bushra">
+    <update tableName="claim_item">
+      <column name="settled_at"
+              valueComputed="(SELECT c.settled_at FROM claim_request c WHERE c.id = claim_item.claim_request_id)"/>
+      <column name="settled_by"
+              valueComputed="(SELECT c.settled_by FROM claim_request c WHERE c.id = claim_item.claim_request_id)"/>
+      <where>settled_at IS NULL AND claim_request_id IN (SELECT id FROM claim_request WHERE settled_at IS NOT NULL)</where>
+    </update>
+  </changeSet>
+</databaseChangeLog>

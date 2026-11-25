@@ -1470,4 +1470,8 @@
            relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/claim_WaseelIntegration/2026111906_zatca_claim_invoice.xml"
            relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/claim_WaseelIntegration/2026112401_claim_item_settlement.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/facility/2026112402_facility_zatca_licensed.xml"
+           relativeToChangelogFile="false"/>
 </databaseChangeLog>
