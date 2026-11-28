@@ -85,6 +85,26 @@ public class User extends AbstractAuditingEntity<Long> implements Serializable {
     @Column("birth_date")
     private java.time.LocalDate birthDate;
 
+    @Column("allow_ongoing_visit")
+    private boolean allowOngoingVisit;
+
+    @Column("can_un_discharge_urgent_care")
+    private boolean canUnDischargeUrgentCare;
+
+    @Column("can_un_complete_encounter")
+    private boolean canUnCompleteEncounter;
+
+    @Column("can_return_claim_for_resubmit")
+    private boolean canReturnClaimForResubmit;
+
+    @Column("can_cancel_service_before_invoice")
+    private boolean canCancelServiceBeforeInvoice;
+
+    @Column("can_edit_submitted_prescription")
+    private boolean canEditSubmittedPrescription;
+
+    @Column("can_collect_zero_payment")
+    private boolean canCollectZeroPayment;
 
     @Column("gender")
     private Gender gender;

@@ -1,9 +1,11 @@
-
+request-trace:
+  file: logs/request-trace.log
 logging:
   level:
     ROOT: DEBUG
     org.hibernate.SQL: DEBUG
     com.dazzle.asklepios: DEBUG
+    com.dazzle.asklepios.requesttrace: INFO
 
 management:
   zipkin: # Use the "zipkin" Maven profile to have the Spring Cloud Zipkin dependencies
@@ -14,7 +16,7 @@ management:
       probability: 1.0 # report 100% of traces
 
 services:
-  asklepios-general-service-url: http://localhost:9090
+  asklepios-general-service-url: http://localhost:8081
   asklepios-setup-service-url: http://localhost:8082
   asklepios-patient-service-url: http://localhost:8083
   asklepios-inventory-service-url: http://localhost:8084
@@ -25,13 +27,14 @@ services:
   medication-test-orders-validation-service-url: http://localhost:8005
   clinical-summary-service-url: http://clinical-summary-service:8003
   clinical-recommendations-service-url: http://localhost:8004
-  ocr-parsing-service-url: http://ocr-parsing-service:8012
   auto-population-service-url: http://auto-population-service:8010
-  lab-result-interpreter-service-url: http://localhost:8010
-  radiology-template-autofill-service-url: http://localhost:8022
-  sepsis-early-detection-service-url: http://localhost:8023
-
-
+  discharge-report-service-url: http://discharge-report-service:8005
+  ocr-parsing-service-url: http://ocr-parsing-service:8012
+  medical-document-processor-service-url: http://medical-document-processor-service:8029
+  lab-result-interpreter-service-url: http://localhost:8003
+  clinical-summary-voice-service-url: http://clinical-summary-voice:8037
+  convo-voice-agent-service-url: http://convo-voice-agent:8036
+  live-visit-scribe-service-url: http://localhost:8037
 spring:
   devtools:
     restart:
@@ -226,6 +229,34 @@ spring:
           filters:
             - RewritePath=/api/ai/v1/medication-test-orders/(?<segment>.*),/api/v1/${segment}
 
+        - id: auto-population
+          uri: ${services.auto-population-service-url}
+          predicates:
+            - Path=/api/ai/v1/auto-population/**
+          filters:
+            - RewritePath=/api/ai/v1/auto-population/(?<segment>.*),/api/v1/${segment}
+
+        - id: discharge-report
+          uri: ${services.discharge-report-service-url}
+          predicates:
+            - Path=/api/ai/v1/discharge-report-service/**
+          filters:
+            - RewritePath=/api/ai/v1/discharge-report-service/(?<segment>.*),/${segment}
+
+        - id: ocr-parsing
+          uri: ${services.ocr-parsing-service-url}
+          predicates:
+            - Path=/api/ai/v1/ocr-parsing-service/**
+          filters:
+            - RewritePath=/api/ai/v1/ocr-parsing-service/(?<segment>.*),/api/v1/${segment}
+
+        - id: medical-document-processor
+          uri: ${services.medical-document-processor-service-url}
+          predicates:
+            - Path=/api/ai/v1/medical-document-processor/**
+          filters:
+            - RewritePath=/api/ai/v1/medical-document-processor/(?<segment>.*),/api/v1/${segment}
+
         - id: clinical-summary
           uri: ${services.clinical-summary-service-url}
           predicates:
@@ -240,12 +271,33 @@ spring:
           filters:
             - RewritePath=/api/ai/v1/clinical-recommendations/(?<segment>.*),/api/v1/${segment}
 
-        - id: ocr-parsing
-          uri: ${services.ocr-parsing-service-url}
+        - id: lab-result-interpreter
+          uri: ${services.lab-result-interpreter-service-url}
           predicates:
-            - Path=/api/ai/v1/ocr-parsing-service/**
+            - Path=/api/ai/v1/lab-interpretation/**
           filters:
-            - RewritePath=/api/ai/v1/ocr-parsing-service/(?<segment>.*),/api/v1/${segment}
+            - RewritePath=/api/ai/v1/lab-interpretation/(?<segment>.*),/api/v1/${segment}
+
+        - id: clinical-summary-voice
+          uri: ${services.clinical-summary-voice-service-url}
+          predicates:
+            - Path=/api/ai/v1/clinical-summary-voice/**
+          filters:
+            - RewritePath=/api/ai/v1/clinical-summary-voice/(?<segment>.*),/api/v1/${segment}
+
+        - id: convo-voice-agent
+          uri: ${services.convo-voice-agent-service-url}
+          predicates:
+            - Path=/api/ai/v1/convo-voice-agent/**
+          filters:
+            - RewritePath=/api/ai/v1/convo-voice-agent/(?<segment>.*),/${segment}
+
+        - id: live-visit-scribe
+          uri: ${services.live-visit-scribe-service-url}
+          predicates:
+            - Path=/api/ai/v1/live-visit-scribe/**
+          filters:
+            - RewritePath=/api/ai/v1/live-visit-scribe/(?<segment>.*),/api/v1/${segment}
 
 
         - id: analytics
@@ -288,6 +340,8 @@ spring:
             - RewritePath=/api/ai/v1/sepsis/(?<segment>.*),/api/v1/${segment}
 
       httpclient:
+        connect-timeout: 10000
+        response-timeout: 1200s
         pool:
           max-connections: 1000
 
@@ -302,7 +356,7 @@ asklepios:
     allowed-origin-patterns: 'https://*.githubpreview.dev'
     allowed-methods: '*'
     allowed-headers: '*'
-    exposed-headers: 'Authorization,Link,X-Total-Count,X-${asklepios.clientApp.name}-alert,X-${asklepios.clientApp.name}-error,X-${asklepios.clientApp.name}-params'
+    exposed-headers: 'Authorization,Link,X-Total-Count,X-Missing-Definition-Tests,X-${asklepios.clientApp.name}-alert,X-${asklepios.clientApp.name}-error,X-${asklepios.clientApp.name}-params'
     allow-credentials: true
     max-age: 1800
   security:
@@ -317,4 +371,8 @@ asklepios:
     base-url: http://localhost:3100/
     username: cms.support.dimensions@gmail.com
     password: tohr slst gphb swwx
+  # Public attachment host used by setup to resolve SYSTEM_LOGO and other theme images.
+  attachments:
+    cdn-endpoint: https://asklepios.sfo3.cdn.digitaloceanspaces.com
+    endpoint: https://sfo3.digitaloceanspaces.com
 
