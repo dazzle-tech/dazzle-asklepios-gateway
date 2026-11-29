@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+    http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!-- Links an Ask patient to the same patient in the partner hospital system (one row per patient). -->
+  <changeSet id="20261129120001_H_patient_partner_link" author="hanan253yahya">
+    <createTable tableName="patient_partner_link">
+      <column name="id" type="bigint" autoIncrement="true">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="patient_id" type="bigint">
+        <constraints nullable="false" unique="true" uniqueConstraintName="ux_patient_partner_link_patient_id"/>
+      </column>
+      <column name="partner_patient_id" type="varchar(50)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="registration_number" type="varchar(50)"/>
+      <column name="last_message_id" type="varchar(50)"/>
+      <column name="created_date" type="timestamp" defaultValueComputed="now()">
+        <constraints nullable="false"/>
+      </column>
+      <column name="last_sent_at" type="timestamp"/>
+    </createTable>
+
+    <addForeignKeyConstraint
+      constraintName="fk_patient_partner_link_patient_id"
+      baseTableName="patient_partner_link"
+      baseColumnNames="patient_id"
+      referencedTableName="patients"
+      referencedColumnNames="id"/>
+  </changeSet>
+
+  <!--
+    Patients whose latest data is not yet accepted by the partner hospital system (one row per patient).
+    Written in the same transaction as the save; removed once the partner accepts. Read at startup so a
+    send that was waiting when the service stopped is not lost.
+  -->
+  <changeSet id="20261129120002_H_patient_partner_outbox" author="hanan253yahya">
+    <createTable tableName="patient_partner_outbox">
+      <column name="id" type="bigint" autoIncrement="true">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="patient_id" type="bigint">
+        <constraints nullable="false" unique="true" uniqueConstraintName="ux_patient_partner_outbox_patient_id"/>
+      </column>
+      <column name="attempts" type="int" defaultValueNumeric="0">
+        <constraints nullable="false"/>
+      </column>
+      <column name="last_error" type="varchar(500)"/>
+      <column name="last_attempt_at" type="timestamp"/>
+      <column name="created_date" type="timestamp" defaultValueComputed="now()">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+
+    <addForeignKeyConstraint
+      constraintName="fk_patient_partner_outbox_patient_id"
+      baseTableName="patient_partner_outbox"
+      baseColumnNames="patient_id"
+      referencedTableName="patients"
+      referencedColumnNames="id"
+      onDelete="CASCADE"/>
+  </changeSet>
+
+</databaseChangeLog>
