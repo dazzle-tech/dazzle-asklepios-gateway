@@ -66,4 +66,12 @@
       onDelete="CASCADE"/>
   </changeSet>
 
+  <!-- The facility the user was logged in to when saving; sent as source.facilityId / facilityName. -->
+  <changeSet id="20261129120003_H_patient_partner_outbox_facility" author="hanan253yahya">
+    <addColumn tableName="patient_partner_outbox">
+      <column name="facility_id" type="bigint"/>
+      <column name="facility_name" type="varchar(255)"/>
+    </addColumn>
+  </changeSet>
+
 </databaseChangeLog>
