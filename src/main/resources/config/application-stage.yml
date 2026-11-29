@@ -37,6 +37,8 @@ services:
   ocr-parsing-service-url: http://ocr-parsing-service:8012
   medical-document-processor-service-url: http://medical-document-processor-service:8029
   lab-result-interpreter-service-url: http://lab-result-interpreter-service:8003
+  radiology-template-autofill-service-url: http://radiology-template-autofill-service:8022
+  sepsis-early-detection-service-url: http://sepsis-early-detection-service:8023
   clinical-summary-voice-service-url: http://clinical-summary-voice-service:8037
   convo-voice-agent-service-url: http://convo-voice-agent-service:8036
   live-visit-scribe-service-url: http://live-visit-scribe-service:8037
