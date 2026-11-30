@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+    http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!-- Follow up rules. department_id NULL = all departments; payor_id only for INSURANCE. -->
+  <changeSet id="1795200001_follow_up_setup" author="Batool_Bushra">
+    <createTable tableName="follow_up_setup">
+      <column name="id" type="bigint" autoIncrement="true">
+        <constraints nullable="false" primaryKey="true"/>
+      </column>
+      <column name="billing_type" type="varchar(30)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="payor_id" type="bigint"/>
+      <column name="period_days" type="int">
+        <constraints nullable="false"/>
+      </column>
+      <column name="department_id" type="bigint"/>
+      <column name="service_id" type="bigint"/>
+      <column name="discount_type" type="varchar(30)"/>
+      <column name="discount_value" type="numeric(19,4)"/>
+      <column name="max_follow_ups" type="int" defaultValueNumeric="1">
+        <constraints nullable="false"/>
+      </column>
+      <column name="is_active" type="boolean" defaultValueBoolean="true">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_by" type="varchar(50)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_date" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+        <constraints nullable="false"/>
+      </column>
+      <column name="last_modified_by" type="varchar(50)"/>
+      <column name="last_modified_date" type="timestamp"/>
+    </createTable>
+
+    <addForeignKeyConstraint constraintName="fk_follow_up_setup_payor"
+                             baseTableName="follow_up_setup" baseColumnNames="payor_id"
+                             referencedTableName="payor" referencedColumnNames="id"/>
+    <addForeignKeyConstraint constraintName="fk_follow_up_setup_department"
+                             baseTableName="follow_up_setup" baseColumnNames="department_id"
+                             referencedTableName="department" referencedColumnNames="id"/>
+    <addForeignKeyConstraint constraintName="fk_follow_up_setup_service"
+                             baseTableName="follow_up_setup" baseColumnNames="service_id"
+                             referencedTableName="service" referencedColumnNames="id"/>
+
+    <sql><![CDATA[
+      ALTER TABLE follow_up_setup
+        ADD CONSTRAINT ck_follow_up_setup_billing_type
+          CHECK (billing_type IN ('CASH', 'INSURANCE')),
+        ADD CONSTRAINT ck_follow_up_setup_payor
+          CHECK ((billing_type = 'INSURANCE' AND payor_id IS NOT NULL)
+              OR (billing_type = 'CASH' AND payor_id IS NULL)),
+        ADD CONSTRAINT ck_follow_up_setup_period
+          CHECK (period_days > 0),
+        ADD CONSTRAINT ck_follow_up_setup_max
+          CHECK (max_follow_ups > 0),
+        ADD CONSTRAINT ck_follow_up_setup_discount
+          CHECK ((discount_type IS NULL AND discount_value IS NULL)
+              OR (discount_type IN ('PERCENTAGE', 'FIXED_AMOUNT') AND discount_value >= 0
+                  AND service_id IS NOT NULL
+                  AND (discount_type <> 'PERCENTAGE' OR discount_value <= 100)));
+      ]]></sql>
+
+    <createIndex indexName="idx_follow_up_setup_lookup" tableName="follow_up_setup">
+      <column name="billing_type"/>
+      <column name="payor_id"/>
+      <column name="department_id"/>
+    </createIndex>
+  </changeSet>
+
+</databaseChangeLog>
