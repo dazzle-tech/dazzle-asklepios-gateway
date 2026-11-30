@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+        http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!-- Dental procedures: true when the procedure is for the whole mouth, not for chosen teeth. -->
+  <changeSet id="2026113001-procedure-applies-to-all-teeth" author="Batool_Bushra">
+    <preConditions onFail="MARK_RAN" onError="HALT">
+      <tableExists schemaName="public" tableName="procedure"/>
+      <not>
+        <columnExists schemaName="public" tableName="procedure" columnName="applies_to_all_teeth"/>
+      </not>
+    </preConditions>
+    <addColumn schemaName="public" tableName="procedure">
+      <column name="applies_to_all_teeth" type="boolean" defaultValueBoolean="false">
+        <constraints nullable="false"/>
+      </column>
+    </addColumn>
+  </changeSet>
+
+</databaseChangeLog>
