@@ -26,7 +26,7 @@
       constraintName="fk_facility_default_tele_consultation_department"/>
   </changeSet>
 
-  <changeSet id="FA000000000083" author="engso">
+  <changeSet id="FA000000000083" author="sondos">
     <sql splitStatements="false">
       CREATE OR REPLACE VIEW reports.vwDepartment AS
       SELECT
@@ -60,7 +60,7 @@
     </sql>
   </changeSet>
 
-  <changeSet id="FA000000000084" author="engso">
+  <changeSet id="FA000000000084" author="sondos">
     <sql splitStatements="false">
       CREATE OR REPLACE VIEW reports.vwFacility AS
       SELECT
