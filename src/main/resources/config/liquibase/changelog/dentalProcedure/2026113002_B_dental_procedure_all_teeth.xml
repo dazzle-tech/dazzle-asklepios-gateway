@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+        http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!-- A dental procedure for all teeth is saved without teeth and without a surface. -->
+  <changeSet id="2026113002-dental-procedure-all-teeth" author="Batool_Bushra">
+    <preConditions onFail="MARK_RAN" onError="HALT">
+      <tableExists schemaName="public" tableName="dental_procedure"/>
+      <columnExists schemaName="public" tableName="dental_procedure" columnName="tooth_number"/>
+      <columnExists schemaName="public" tableName="dental_procedure" columnName="surface"/>
+    </preConditions>
+    <dropNotNullConstraint
+      schemaName="public"
+      tableName="dental_procedure"
+      columnName="tooth_number"
+      columnDataType="text"/>
+    <dropNotNullConstraint
+      schemaName="public"
+      tableName="dental_procedure"
+      columnName="surface"
+      columnDataType="varchar(50)"/>
+  </changeSet>
+
+</databaseChangeLog>
