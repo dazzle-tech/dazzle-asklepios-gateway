@@ -1476,4 +1476,6 @@
            relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/dentalChart/1795100001_FA_dental_planned_treatment_multi_surface.xml"
            relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/departments/1795200001_teleconsultation_department.xml"
+           relativeToChangelogFile="false"/>
 </databaseChangeLog>

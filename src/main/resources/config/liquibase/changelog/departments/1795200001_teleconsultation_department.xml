@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+    http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="FA000000000081" author="sondos">
+    <addColumn tableName="department">
+      <column name="teleconsultation_enabled" type="boolean" defaultValueBoolean="false">
+        <constraints nullable="false"/>
+      </column>
+    </addColumn>
+  </changeSet>
+
+  <changeSet id="FA000000000082" author="sondos">
+    <addColumn tableName="facility">
+      <column name="default_tele_consultation_department_id" type="bigint"/>
+    </addColumn>
+    <addForeignKeyConstraint
+      baseTableName="facility"
+      baseColumnNames="default_tele_consultation_department_id"
+      referencedTableName="department"
+      referencedColumnNames="id"
+      constraintName="fk_facility_default_tele_consultation_department"/>
+  </changeSet>
+
+  <changeSet id="FA000000000083" author="sondos">
+    <sql splitStatements="false">
+      CREATE OR REPLACE VIEW reports.vwDepartment AS
+      SELECT
+        d.id,
+        d.facility_id,
+        d.name,
+        d.created_by,
+        d.created_date,
+        d.type,
+        d.last_modified_by,
+        d.last_modified_date,
+        d.appointable,
+        d.code,
+        d.phone_number,
+        d.email,
+        d.encounter_type,
+        d.is_active,
+        d.has_medical_sheets,
+        d.has_nurse_medical_sheets,
+        d.parallel_capacity_enabled,
+        d.parallel_capacity_value,
+        d.default_duration_minutes,
+        d.default_buffer_before_minutes,
+        d.default_buffer_after_minutes,
+        d.require_practitioner,
+        d.require_billing,
+        d.require_pre_assessment,
+        d.working_days,
+        d.teleconsultation_enabled
+      FROM public.department d;
+    </sql>
+  </changeSet>
+
+  <changeSet id="FA000000000084" author="sondos">
+    <sql splitStatements="false">
+      CREATE OR REPLACE VIEW reports.vwFacility AS
+      SELECT
+        f.id,
+        f.name,
+        f.type,
+        f.code,
+        f.registration_date,
+        f.email_address,
+        f.phone1,
+        f.phone2,
+        f.fax,
+        f.address_id,
+        f.default_currency,
+        f.is_active,
+        f.time_zone,
+        f.working_days,
+        f.created_date,
+        f.created_by,
+        f.last_modified_by,
+        f.last_modified_date,
+        f.rule_id,
+        f.default_lab_department_id,
+        f.default_rad_department_id,
+        f.default_tele_consultation_department_id
+      FROM public.facility f;
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>
