@@ -1476,4 +1476,8 @@
            relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/dentalChart/1795100001_FA_dental_planned_treatment_multi_surface.xml"
            relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/coverageManagement/1795500000_B_coverage_pre_approval_diagnosis.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/coverageManagement/1795500100_B_coverage_class_default.xml"
+           relativeToChangelogFile="false"/>
 </databaseChangeLog>

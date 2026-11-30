@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+    http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="1795500000_B_coverage_pre_approval_diagnosis_scope" author="Batool_Bushra">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <columnExists tableName="coverage_pre_approval" columnName="diagnosis_scope"/>
+      </not>
+    </preConditions>
+    <addColumn tableName="coverage_pre_approval">
+      <column name="diagnosis_scope" type="varchar(30)" defaultValue="ALL_DIAGNOSIS">
+        <constraints nullable="false"/>
+      </column>
+    </addColumn>
+  </changeSet>
+
+  <changeSet id="1795500000_B_coverage_pre_approval_diagnosis" author="Batool_Bushra">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <tableExists tableName="coverage_pre_approval_diagnosis"/>
+      </not>
+    </preConditions>
+
+    <createTable tableName="coverage_pre_approval_diagnosis">
+      <column name="coverage_pre_approval_id" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="diagnosis_id" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="sort_idx" type="integer">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+
+    <addPrimaryKey
+      tableName="coverage_pre_approval_diagnosis"
+      columnNames="coverage_pre_approval_id, sort_idx"
+      constraintName="pk_coverage_pre_approval_diagnosis"/>
+    <addUniqueConstraint
+      tableName="coverage_pre_approval_diagnosis"
+      columnNames="coverage_pre_approval_id, diagnosis_id"
+      constraintName="uk_coverage_pre_approval_diagnosis"/>
+    <addForeignKeyConstraint
+      baseTableName="coverage_pre_approval_diagnosis"
+      baseColumnNames="coverage_pre_approval_id"
+      referencedTableName="coverage_pre_approval"
+      referencedColumnNames="id"
+      constraintName="fk_coverage_pre_approval_diagnosis_pre_approval"
+      onDelete="CASCADE"/>
+  </changeSet>
+</databaseChangeLog>
