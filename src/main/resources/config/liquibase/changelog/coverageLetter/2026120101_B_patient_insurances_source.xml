@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+        http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!-- Patient insurances: STANDARD insurances, or COVERAGE_LETTER accounts owned by a coverage letter. -->
+  <changeSet id="2026120101-patient-insurances-source" author="Batool_Bushra">
+    <preConditions onFail="MARK_RAN" onError="HALT">
+      <tableExists schemaName="public" tableName="patient_insurances"/>
+      <not>
+        <columnExists schemaName="public" tableName="patient_insurances" columnName="source"/>
+      </not>
+    </preConditions>
+
+    <addColumn schemaName="public" tableName="patient_insurances">
+      <column name="source" type="varchar(30)" defaultValue="STANDARD">
+        <constraints nullable="false"/>
+      </column>
+    </addColumn>
+
+    <createIndex schemaName="public" indexName="idx_patient_insurances_patient_source" tableName="patient_insurances">
+      <column name="patient_id"/>
+      <column name="source"/>
+    </createIndex>
+
+    <rollback>
+      <dropIndex schemaName="public" indexName="idx_patient_insurances_patient_source" tableName="patient_insurances"/>
+      <dropColumn schemaName="public" tableName="patient_insurances" columnName="source"/>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

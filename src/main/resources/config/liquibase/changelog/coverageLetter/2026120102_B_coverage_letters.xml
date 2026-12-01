@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+        http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!--
+    Coverage letter (instant contract): a referred patient is covered by the referring payer
+    through a letter with its own validity, copayment, total limit and optional service scope.
+    Billing runs on the letter coverage account (patient_insurances.source = COVERAGE_LETTER).
+  -->
+  <changeSet id="2026120102-coverage-letters" author="Batool_Bushra">
+    <preConditions onFail="MARK_RAN" onError="HALT">
+      <tableExists schemaName="public" tableName="patients"/>
+      <tableExists schemaName="public" tableName="patient_insurances"/>
+      <not>
+        <tableExists schemaName="public" tableName="coverage_letters"/>
+      </not>
+    </preConditions>
+
+    <createTable schemaName="public" tableName="coverage_letters">
+      <column name="id" type="bigint" autoIncrement="true">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="patient_id" type="bigint">
+        <constraints nullable="false"
+                     foreignKeyName="fk_coverage_letters_patient"
+                     references="patients(id)"/>
+      </column>
+      <column name="patient_insurance_id" type="bigint">
+        <constraints nullable="false"
+                     unique="true"
+                     uniqueConstraintName="ux_coverage_letters_patient_insurance"
+                     foreignKeyName="fk_coverage_letters_patient_insurance"
+                     references="patient_insurances(id)"/>
+      </column>
+      <column name="referral_id" type="varchar(100)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="referral_name" type="varchar(255)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="payor_id" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="payer_name" type="varchar(255)"/>
+      <column name="valid_from" type="date">
+        <constraints nullable="false"/>
+      </column>
+      <column name="valid_to" type="date">
+        <constraints nullable="false"/>
+      </column>
+      <column name="copayment_percent" type="numeric(7,4)"/>
+      <column name="coverage_limit" type="numeric(19,4)"/>
+      <column name="notes" type="text"/>
+      <column name="status" type="varchar(30)" defaultValue="ACTIVE">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_by" type="varchar(50)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_date" type="timestamp"/>
+      <column name="last_modified_by" type="varchar(50)"/>
+      <column name="last_modified_date" type="timestamp"/>
+    </createTable>
+
+    <sql>
+      ALTER TABLE coverage_letters
+        ADD CONSTRAINT ck_coverage_letters_validity CHECK (valid_to &gt;= valid_from),
+        ADD CONSTRAINT ck_coverage_letters_copayment CHECK (copayment_percent IS NULL OR (copayment_percent &gt;= 0 AND copayment_percent &lt;= 100)),
+        ADD CONSTRAINT ck_coverage_letters_limit CHECK (coverage_limit IS NULL OR coverage_limit &gt; 0);
+    </sql>
+
+    <createIndex schemaName="public" indexName="idx_coverage_letters_patient_status_validity" tableName="coverage_letters">
+      <column name="patient_id"/>
+      <column name="status"/>
+      <column name="valid_from"/>
+      <column name="valid_to"/>
+    </createIndex>
+
+    <createIndex schemaName="public" indexName="idx_coverage_letters_payor_referral" tableName="coverage_letters">
+      <column name="payor_id"/>
+      <column name="referral_id"/>
+    </createIndex>
+
+    <rollback>
+      <dropTable schemaName="public" tableName="coverage_letters"/>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

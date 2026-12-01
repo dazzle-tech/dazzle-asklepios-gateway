@@ -1482,4 +1482,12 @@
            relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/dentalProcedure/2026113002_B_dental_procedure_all_teeth.xml"
            relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/coverageLetter/2026120101_B_patient_insurances_source.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/coverageLetter/2026120102_B_coverage_letters.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/coverageLetter/2026120103_B_coverage_letter_services.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/coverageLetter/2026120104_B_coverage_letter_attachments.xml"
+           relativeToChangelogFile="false"/>
 </databaseChangeLog>

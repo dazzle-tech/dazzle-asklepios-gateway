@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+        http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!-- Coverage letters: scanned referral / coverage letter documents. -->
+  <changeSet id="2026120104-coverage-letter-attachments" author="Batool_Bushra">
+    <preConditions onFail="MARK_RAN" onError="HALT">
+      <tableExists schemaName="public" tableName="coverage_letters"/>
+      <not>
+        <tableExists schemaName="public" tableName="coverage_letter_attachments"/>
+      </not>
+    </preConditions>
+
+    <createTable schemaName="public" tableName="coverage_letter_attachments">
+      <column name="id" type="bigint" autoIncrement="true">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="coverage_letter_id" type="bigint">
+        <constraints nullable="false"
+                     foreignKeyName="fk_coverage_letter_attachments_letter"
+                     references="coverage_letters(id)"/>
+      </column>
+      <column name="space_key" type="varchar(500)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="filename" type="text">
+        <constraints nullable="false"/>
+      </column>
+      <column name="mime_type" type="text">
+        <constraints nullable="false"/>
+      </column>
+      <column name="size_bytes" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="details" type="text"/>
+      <column name="created_by" type="varchar(50)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_date" type="timestamp">
+        <constraints nullable="false"/>
+      </column>
+      <column name="deleted_at" type="timestamp"/>
+      <column name="last_modified_by" type="varchar(50)"/>
+      <column name="last_modified_date" type="timestamp"/>
+    </createTable>
+
+    <createIndex schemaName="public" indexName="idx_coverage_letter_attachments_letter" tableName="coverage_letter_attachments">
+      <column name="coverage_letter_id"/>
+    </createIndex>
+
+    <rollback>
+      <dropTable schemaName="public" tableName="coverage_letter_attachments"/>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>
