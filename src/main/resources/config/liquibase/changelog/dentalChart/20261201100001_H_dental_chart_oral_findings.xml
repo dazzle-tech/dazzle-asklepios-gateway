@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+    http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!-- Intra/extra-oral examination findings per visit chart, printed on the dental visit report. -->
+  <changeSet id="20261201100001_dental_chart_oral_findings" author="hanan253yahya">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <columnExists tableName="dental_chart" columnName="intra_oral_findings"/>
+      </not>
+    </preConditions>
+    <addColumn tableName="dental_chart">
+      <column name="intra_oral_findings" type="text"/>
+      <column name="extra_oral_findings" type="text"/>
+    </addColumn>
+  </changeSet>
+</databaseChangeLog>
