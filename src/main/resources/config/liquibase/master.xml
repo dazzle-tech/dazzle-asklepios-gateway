@@ -1480,4 +1480,6 @@
            relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/dentalChart/20261201100001_H_dental_chart_oral_findings.xml"
            relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/patient/20261201150001_H_patient_encounter_export.xml"
+           relativeToChangelogFile="false"/>
 </databaseChangeLog>

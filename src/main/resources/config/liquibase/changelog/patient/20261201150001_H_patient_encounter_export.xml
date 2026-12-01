@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+    http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!--
+    One row per closed visit: the visit JSON written to the patient's folder on the shared server.
+    PENDING until the file is written (retried), then WRITTEN; a visit closed again goes back to PENDING.
+  -->
+  <changeSet id="20261201150001_H_patient_encounter_export" author="hanan253yahya">
+    <createTable tableName="patient_encounter_export">
+      <column name="id" type="bigint" autoIncrement="true">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="encounter_id" type="bigint">
+        <constraints nullable="false" unique="true" uniqueConstraintName="ux_patient_encounter_export_encounter_id"/>
+      </column>
+      <column name="patient_id" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="status" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="payload" type="text"/>
+      <column name="file_path" type="varchar(500)"/>
+      <column name="attempts" type="int" defaultValueNumeric="0">
+        <constraints nullable="false"/>
+      </column>
+      <column name="last_error" type="varchar(500)"/>
+      <column name="last_attempt_at" type="timestamp"/>
+      <column name="closed_at" type="timestamp"/>
+      <column name="written_at" type="timestamp"/>
+      <column name="created_date" type="timestamp" defaultValueComputed="now()">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+
+    <createIndex tableName="patient_encounter_export" indexName="ix_patient_encounter_export_status">
+      <column name="status"/>
+    </createIndex>
+
+    <addForeignKeyConstraint
+      constraintName="fk_patient_encounter_export_encounter_id"
+      baseTableName="patient_encounter_export"
+      baseColumnNames="encounter_id"
+      referencedTableName="patient_encounters"
+      referencedColumnNames="id"
+      onDelete="CASCADE"/>
+  </changeSet>
+
+</databaseChangeLog>
