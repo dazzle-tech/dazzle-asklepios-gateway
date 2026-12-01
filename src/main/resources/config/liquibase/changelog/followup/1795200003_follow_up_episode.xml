@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+    http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!--
+    A follow up episode = the first (index) visit and the follow ups linked to it.
+    The follow up setup in force when the episode started is copied here (period, count, rules, fees),
+    so later setup changes do not change running episodes or their claims.
+  -->
+  <changeSet id="1795200003_follow_up_episode" author="Batool_Bushra">
+    <createTable tableName="follow_up_episode">
+      <column name="id" type="bigint" autoIncrement="true">
+        <constraints nullable="false" primaryKey="true"/>
+      </column>
+      <column name="patient_id" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="index_encounter_id" type="bigint">
+        <constraints nullable="false" unique="true" uniqueConstraintName="ux_follow_up_episode_index_encounter"/>
+      </column>
+      <column name="follow_up_setup_id" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="billing_type" type="varchar(30)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="payor_id" type="bigint"/>
+      <column name="payor_plan_id" type="bigint"/>
+      <column name="department_id" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="index_visit_date" type="date">
+        <constraints nullable="false"/>
+      </column>
+      <column name="period_days" type="int">
+        <constraints nullable="false"/>
+      </column>
+      <column name="max_follow_ups" type="int">
+        <constraints nullable="false"/>
+      </column>
+      <column name="rules" type="jsonb">
+        <constraints nullable="false"/>
+      </column>
+      <column name="visit_tiers" type="jsonb">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_by" type="varchar(50)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_date" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+        <constraints nullable="false"/>
+      </column>
+      <column name="last_modified_by" type="varchar(50)"/>
+      <column name="last_modified_date" type="timestamp"/>
+    </createTable>
+
+    <addForeignKeyConstraint constraintName="fk_follow_up_episode_patient"
+                             baseTableName="follow_up_episode" baseColumnNames="patient_id"
+                             referencedTableName="patients" referencedColumnNames="id"/>
+    <addForeignKeyConstraint constraintName="fk_follow_up_episode_index_encounter"
+                             baseTableName="follow_up_episode" baseColumnNames="index_encounter_id"
+                             referencedTableName="patient_encounters" referencedColumnNames="id"/>
+    <addForeignKeyConstraint constraintName="fk_follow_up_episode_setup"
+                             baseTableName="follow_up_episode" baseColumnNames="follow_up_setup_id"
+                             referencedTableName="follow_up_setup" referencedColumnNames="id"/>
+
+    <sql><![CDATA[
+      ALTER TABLE follow_up_episode
+        ADD CONSTRAINT ck_follow_up_episode_period CHECK (period_days > 0),
+        ADD CONSTRAINT ck_follow_up_episode_max CHECK (max_follow_ups > 0);
+      ]]></sql>
+
+    <createIndex indexName="idx_follow_up_episode_patient" tableName="follow_up_episode">
+      <column name="patient_id"/>
+    </createIndex>
+  </changeSet>
+
+  <!-- Which episode a follow up visit belongs to, and its number in the episode (1 = first follow up). -->
+  <changeSet id="1795200003_patient_encounters_follow_up_episode" author="bushramashaiekh">
+    <addColumn tableName="patient_encounters">
+      <column name="follow_up_episode_id" type="bigint"/>
+      <column name="follow_up_number" type="int"/>
+    </addColumn>
+    <addForeignKeyConstraint constraintName="fk_patient_encounters_follow_up_episode"
+                             baseTableName="patient_encounters" baseColumnNames="follow_up_episode_id"
+                             referencedTableName="follow_up_episode" referencedColumnNames="id"/>
+    <sql><![CDATA[
+      ALTER TABLE patient_encounters
+        ADD CONSTRAINT ck_patient_encounters_follow_up_number
+          CHECK ((follow_up_episode_id IS NULL AND follow_up_number IS NULL)
+              OR (follow_up_episode_id IS NOT NULL AND follow_up_number > 0));
+      ]]></sql>
+    <createIndex indexName="idx_patient_encounters_follow_up_episode" tableName="patient_encounters">
+      <column name="follow_up_episode_id"/>
+    </createIndex>
+  </changeSet>
+
+</databaseChangeLog>

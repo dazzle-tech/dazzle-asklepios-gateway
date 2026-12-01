@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+    http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!--
+    A follow up outside the Follow Up Setup rules (e.g. after the period) is still linked to its episode,
+    but without a follow up number: it is billed as a regular visit. So a visit may have an episode and
+    no number; a number still needs an episode.
+  -->
+  <changeSet id="1795200006_follow_up_number_optional" author="Batool_Bushra">
+    <sql><![CDATA[
+      ALTER TABLE patient_encounters DROP CONSTRAINT IF EXISTS ck_patient_encounters_follow_up_number;
+      ALTER TABLE patient_encounters
+        ADD CONSTRAINT ck_patient_encounters_follow_up_number
+          CHECK (follow_up_number IS NULL
+              OR (follow_up_episode_id IS NOT NULL AND follow_up_number > 0));
+      ]]></sql>
+  </changeSet>
+
+</databaseChangeLog>

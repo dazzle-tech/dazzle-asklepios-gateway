@@ -1478,4 +1478,14 @@
            relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/followup/1795200001_follow_up_setup.xml"
            relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/followup/1795200002_follow_up_rules_and_visit_tiers.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/followup/1795200003_follow_up_episode.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/followup/1795200004_drop_follow_up_payor_plan.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/followup/1795200005_follow_up_patient_share_rule.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/followup/1795200006_follow_up_outside_rules.xml"
+           relativeToChangelogFile="false"/>
 </databaseChangeLog>
