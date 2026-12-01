@@ -74,4 +74,19 @@
     </addColumn>
   </changeSet>
 
+  <!--
+    The last message sent to the partner and its full answer, so a send can be checked without the logs.
+    Outbox: kept on every failed try. Link: kept on the latest accepted send.
+  -->
+  <changeSet id="20261129120005_H_patient_partner_payload" author="hanan253yahya">
+    <addColumn tableName="patient_partner_outbox">
+      <column name="last_payload" type="text"/>
+      <column name="last_response" type="text"/>
+    </addColumn>
+    <addColumn tableName="patient_partner_link">
+      <column name="last_payload" type="text"/>
+      <column name="last_response" type="text"/>
+    </addColumn>
+  </changeSet>
+
 </databaseChangeLog>
