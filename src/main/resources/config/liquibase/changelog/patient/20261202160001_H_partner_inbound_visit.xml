@@ -47,4 +47,18 @@
     </createIndex>
   </changeSet>
 
+  <!--
+    A visit received from the partner can become an Ask visit: marked source = PARTNER with the partner's visit id,
+    so it is updated when the partner sends it again and never sent back to the partner.
+  -->
+  <changeSet id="20261202160002_H_patient_encounters_source" author="hanan253yahya">
+    <addColumn tableName="patient_encounters">
+      <column name="source" type="varchar(20)"/>
+      <column name="partner_encounter_id" type="varchar(100)"/>
+    </addColumn>
+    <createIndex tableName="patient_encounters" indexName="ux_patient_encounters_partner_encounter_id" unique="true">
+      <column name="partner_encounter_id"/>
+    </createIndex>
+  </changeSet>
+
 </databaseChangeLog>
