@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+    http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!--
+    Closed visits are kept once (patient_encounter_export) and delivered to several places:
+      * change_seq: grows every time a visit is (re)closed; the cursor of the pull API (/api/patient/partner/visits)
+      * patient_encounter_delivery: one row per visit and channel (FOLDER, a partner endpoint later,
+        PULL:<consumer> when a consumer confirms it took the visit), each with its own status and retries.
+    The folder status columns move from patient_encounter_export to patient_encounter_delivery.
+  -->
+  <changeSet id="20261202120001_H_patient_encounter_delivery" author="hanan253yahya">
+    <createSequence sequenceName="patient_encounter_export_change_seq" startValue="1" incrementBy="1"/>
+
+    <addColumn tableName="patient_encounter_export">
+      <column name="change_seq" type="bigint"/>
+    </addColumn>
+    <sql>update patient_encounter_export set change_seq = nextval('patient_encounter_export_change_seq') where change_seq is null</sql>
+    <addNotNullConstraint tableName="patient_encounter_export" columnName="change_seq" columnDataType="bigint"/>
+    <createIndex tableName="patient_encounter_export" indexName="ux_patient_encounter_export_change_seq" unique="true">
+      <column name="change_seq"/>
+    </createIndex>
+
+    <createTable tableName="patient_encounter_delivery">
+      <column name="id" type="bigint" autoIncrement="true">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="encounter_id" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="channel" type="varchar(50)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="status" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="attempts" type="int" defaultValueNumeric="0">
+        <constraints nullable="false"/>
+      </column>
+      <column name="last_error" type="varchar(500)"/>
+      <column name="last_response" type="text"/>
+      <column name="location" type="varchar(500)"/>
+      <column name="last_attempt_at" type="timestamp"/>
+      <column name="delivered_at" type="timestamp"/>
+      <column name="created_date" type="timestamp" defaultValueComputed="now()">
+        <constraints nullable="false"/>
+      </column>
+    </createTable>
+    <addUniqueConstraint tableName="patient_encounter_delivery" columnNames="encounter_id, channel"
+                         constraintName="ux_patient_encounter_delivery_encounter_channel"/>
+    <createIndex tableName="patient_encounter_delivery" indexName="ix_patient_encounter_delivery_channel_status">
+      <column name="channel"/>
+      <column name="status"/>
+    </createIndex>
+    <addForeignKeyConstraint
+      constraintName="fk_patient_encounter_delivery_encounter_id"
+      baseTableName="patient_encounter_delivery"
+      baseColumnNames="encounter_id"
+      referencedTableName="patient_encounters"
+      referencedColumnNames="id"
+      onDelete="CASCADE"/>
+
+    <!-- the folder's state of visits already written moves to the new table -->
+    <sql>
+      insert into patient_encounter_delivery (encounter_id, channel, status, attempts, last_error, location, last_attempt_at, delivered_at)
+      select encounter_id, 'FOLDER', case when status = 'WRITTEN' then 'DELIVERED' else 'PENDING' end,
+             attempts, last_error, file_path, last_attempt_at, written_at
+      from patient_encounter_export
+    </sql>
+
+    <dropIndex tableName="patient_encounter_export" indexName="ix_patient_encounter_export_status"/>
+    <dropColumn tableName="patient_encounter_export">
+      <column name="status"/>
+      <column name="file_path"/>
+      <column name="attempts"/>
+      <column name="last_error"/>
+      <column name="last_attempt_at"/>
+      <column name="written_at"/>
+    </dropColumn>
+  </changeSet>
+
+</databaseChangeLog>
