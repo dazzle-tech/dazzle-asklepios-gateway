@@ -1478,10 +1478,8 @@
            relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/departments/1795200001_teleconsultation_department.xml"
            relativeToChangelogFile="false"/>
-  <include file="config/liquibase/changelog/teleconsultation/1795300001_teleconsultation_request.xml" relativeToChangelogFile="false"/>
-
-  <include file="config/liquibase/changelog/procedure/2026113001_B_procedure_applies_to_all_teeth.xml"
+  <include file="config/liquibase/changelog/teleconsultation/1795300001_teleconsultation_request.xml"
            relativeToChangelogFile="false"/>
-  <include file="config/liquibase/changelog/dentalProcedure/2026113002_B_dental_procedure_all_teeth.xml"
+  <include file="config/liquibase/changelog/teleconsultation/1795500001_teleconsultation_request_appointment.xml"
            relativeToChangelogFile="false"/>
 </databaseChangeLog>
