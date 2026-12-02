@@ -1482,4 +1482,26 @@
            relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/teleconsultation/1795500001_teleconsultation_request_appointment.xml"
            relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/claim_WaseelIntegration/2026102601_claim_settlement.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/claim_WaseelIntegration/2026110101_claim_settlement_log.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/claim_WaseelIntegration/2026110301_claim_request_approved_amount.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/appUser/2026111901_add_can_settle_claim_account.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/claim_WaseelIntegration/2026111902_claim_request_account_settlement.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/claim_WaseelIntegration/2026111903_claim_waseel_response_log.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/claim_WaseelIntegration/2026111905_claim_item_payer_decision.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/claim_WaseelIntegration/2026111906_zatca_claim_invoice.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/claim_WaseelIntegration/2026112401_claim_item_settlement.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/facility/2026112402_facility_zatca_licensed.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/claim_WaseelIntegration/2026120201_claim_settlement_invoice_claim_type.xml"
+           relativeToChangelogFile="false"/>
 </databaseChangeLog>

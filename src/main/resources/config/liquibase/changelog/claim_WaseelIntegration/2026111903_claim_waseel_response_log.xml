@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+      http://www.liquibase.org/xml/ns/dbchangelog
+      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!--
+    Append-only history of the Waseel responses that changed a claim's decision (claim status,
+    Waseel status or approved amount), kept as received with the values read from each one.
+  -->
+  <changeSet id="2026111903_claim_waseel_response_log" author="Batool_Bushra">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <tableExists tableName="claim_waseel_response_log"/>
+      </not>
+    </preConditions>
+
+    <createTable tableName="claim_waseel_response_log">
+      <column name="id" type="bigint" autoIncrement="true">
+        <constraints primaryKey="true" nullable="false" primaryKeyName="pk_claim_waseel_response_log"/>
+      </column>
+      <column name="claim_request_id" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="source" type="varchar(30)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="waseel_status" type="varchar(50)"/>
+      <column name="claim_status" type="varchar(50)"/>
+      <column name="approved_amount" type="numeric(19,2)"/>
+      <column name="response_json" type="text"/>
+      <column name="created_by" type="varchar(50)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_date" type="timestamp"/>
+      <column name="last_modified_by" type="varchar(50)"/>
+      <column name="last_modified_date" type="timestamp"/>
+    </createTable>
+
+    <addForeignKeyConstraint
+      baseTableName="claim_waseel_response_log"
+      baseColumnNames="claim_request_id"
+      constraintName="fk_claim_waseel_response_log_claim"
+      referencedTableName="claim_request"
+      referencedColumnNames="id"/>
+
+    <createIndex tableName="claim_waseel_response_log" indexName="idx_claim_waseel_response_log_claim">
+      <column name="claim_request_id"/>
+    </createIndex>
+  </changeSet>
+
+  <!-- The logged Waseel response whose decision a claim account settlement was based on. -->
+  <changeSet id="2026111904_claim_request_settlement_response_log" author="Batool_Bushra">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <columnExists tableName="claim_request" columnName="settlement_response_log_id"/>
+      </not>
+    </preConditions>
+
+    <addColumn tableName="claim_request">
+      <column name="settlement_response_log_id" type="bigint"/>
+    </addColumn>
+
+    <addForeignKeyConstraint
+      baseTableName="claim_request"
+      baseColumnNames="settlement_response_log_id"
+      constraintName="fk_claim_request_settlement_response_log"
+      referencedTableName="claim_waseel_response_log"
+      referencedColumnNames="id"/>
+  </changeSet>
+</databaseChangeLog>

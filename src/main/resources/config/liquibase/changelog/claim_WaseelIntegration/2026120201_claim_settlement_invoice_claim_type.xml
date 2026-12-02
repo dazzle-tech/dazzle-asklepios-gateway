@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+      http://www.liquibase.org/xml/ns/dbchangelog
+      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!--
+    A statement holds an invoice for its own claim type only, so one invoice can be claimed under
+    one statement per claim type (for example its dental items and its professional items).
+  -->
+  <changeSet id="2026120201_claim_settlement_invoice_claim_type" author="Batool_Bushra">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <columnExists tableName="claim_settlement_invoice" columnName="claim_type"/>
+      </not>
+    </preConditions>
+
+    <addColumn tableName="claim_settlement_invoice">
+      <column name="claim_type" type="varchar(50)"/>
+    </addColumn>
+  </changeSet>
+
+  <!-- Existing statement lines take the claim type of their statement. -->
+  <changeSet id="2026120201_claim_settlement_invoice_claim_type_backfill" author="Batool_Bushra">
+    <update tableName="claim_settlement_invoice">
+      <column name="claim_type"
+              valueComputed="(SELECT s.claim_type FROM claim_settlement s WHERE s.id = claim_settlement_invoice.settlement_id)"/>
+      <where>claim_type IS NULL</where>
+    </update>
+  </changeSet>
+
+  <!-- An invoice may be active in one statement per claim type instead of one statement overall. -->
+  <changeSet id="2026120201_claim_settlement_invoice_active_document_type" author="Batool_Bushra">
+    <sql>
+      DROP INDEX IF EXISTS uk_claim_settlement_invoice_active_document;
+      CREATE UNIQUE INDEX IF NOT EXISTS uk_claim_settlement_invoice_active_document_type
+        ON claim_settlement_invoice (financial_document_id, claim_type)
+        WHERE membership_status = 'ACTIVE';
+    </sql>
+  </changeSet>
+</databaseChangeLog>
