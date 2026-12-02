@@ -1484,4 +1484,6 @@
            relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/patient/20261202120001_H_patient_encounter_delivery.xml"
            relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/patient/20261202160001_H_partner_inbound_visit.xml"
+           relativeToChangelogFile="false"/>
 </databaseChangeLog>

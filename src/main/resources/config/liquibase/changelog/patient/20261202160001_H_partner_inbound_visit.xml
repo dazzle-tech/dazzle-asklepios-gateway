@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+    http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!--
+    Visits the partner hospital system sends to Ask (POST /api/patient/integration/partner/visits), kept as received:
+    one row per partner visit; sending it again replaces the JSON and counts up version.
+    Turning them into Ask visits comes later; until then rows stay RECEIVED.
+  -->
+  <changeSet id="20261202160001_H_partner_inbound_visit" author="hanan253yahya">
+    <createTable tableName="partner_inbound_visit">
+      <column name="id" type="bigint" autoIncrement="true">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="partner_encounter_id" type="varchar(100)">
+        <constraints nullable="false" unique="true" uniqueConstraintName="ux_partner_inbound_visit_partner_encounter_id"/>
+      </column>
+      <column name="partner_patient_id" type="varchar(100)"/>
+      <column name="patient_id" type="bigint"/>
+      <column name="payload" type="jsonb">
+        <constraints nullable="false"/>
+      </column>
+      <column name="version" type="int" defaultValueNumeric="1">
+        <constraints nullable="false"/>
+      </column>
+      <column name="status" type="varchar(20)" defaultValue="RECEIVED">
+        <constraints nullable="false"/>
+      </column>
+      <column name="error" type="varchar(500)"/>
+      <column name="encounter_id" type="bigint"/>
+      <column name="received_at" type="timestamp" defaultValueComputed="now()">
+        <constraints nullable="false"/>
+      </column>
+      <column name="last_received_at" type="timestamp"/>
+      <column name="processed_at" type="timestamp"/>
+    </createTable>
+
+    <createIndex tableName="partner_inbound_visit" indexName="ix_partner_inbound_visit_patient_id">
+      <column name="patient_id"/>
+    </createIndex>
+    <createIndex tableName="partner_inbound_visit" indexName="ix_partner_inbound_visit_status">
+      <column name="status"/>
+    </createIndex>
+  </changeSet>
+
+</databaseChangeLog>

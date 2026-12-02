@@ -83,6 +83,8 @@ public class SecurityConfiguration {
                 .pathMatchers(HttpMethod.POST, "/api/patient/patient-portal/verify-login-otp").permitAll()
                 .pathMatchers(HttpMethod.POST, "/api/patient/external").permitAll()
                 .pathMatchers(HttpMethod.POST, "/api/patient/point-of-sale-transactions/webhook").permitAll()
+                // Partner hospital system -> Ask visits; its X-Api-Key is checked in patient-service
+                .pathMatchers(HttpMethod.POST, "/api/patient/integration/partner/visits").permitAll()
                 .pathMatchers(HttpMethod.GET,"/api/setup/country/external/active").permitAll()
                 .pathMatchers(HttpMethod.POST , "/api/hl7-events").permitAll()
                 .pathMatchers("/api/authenticate").permitAll()
