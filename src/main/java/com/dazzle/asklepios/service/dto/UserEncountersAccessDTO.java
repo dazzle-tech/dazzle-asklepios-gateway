@@ -14,6 +14,7 @@ public class UserEncountersAccessDTO implements Serializable {
     private boolean canCancelServiceBeforeInvoice;
     private boolean canEditSubmittedPrescription;
     private boolean canCollectZeroPayment;
+    private boolean canSettleClaimAccount;
 
     public UserEncountersAccessDTO() {
     }
@@ -25,7 +26,8 @@ public class UserEncountersAccessDTO implements Serializable {
         boolean canReturnClaimForResubmit,
         boolean canCancelServiceBeforeInvoice,
         boolean canEditSubmittedPrescription,
-        boolean canCollectZeroPayment
+        boolean canCollectZeroPayment,
+        boolean canSettleClaimAccount
     ) {
         this.allowOngoingVisit = allowOngoingVisit;
         this.canUnDischargeUrgentCare = canUnDischargeUrgentCare;
@@ -34,5 +36,6 @@ public class UserEncountersAccessDTO implements Serializable {
         this.canCancelServiceBeforeInvoice = canCancelServiceBeforeInvoice;
         this.canEditSubmittedPrescription = canEditSubmittedPrescription;
         this.canCollectZeroPayment = canCollectZeroPayment;
+        this.canSettleClaimAccount = canSettleClaimAccount;
     }
 }

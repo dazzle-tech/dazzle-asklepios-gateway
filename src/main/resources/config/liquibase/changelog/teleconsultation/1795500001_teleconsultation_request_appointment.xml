@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+    http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="FA000000000087" author="sondos">
+    <addColumn tableName="teleconsultation_request">
+      <column name="appointment_id" type="bigint"/>
+    </addColumn>
+
+    <addForeignKeyConstraint
+      baseTableName="teleconsultation_request"
+      baseColumnNames="appointment_id"
+      referencedTableName="appointment"
+      referencedColumnNames="id"
+      constraintName="fk_teleconsultation_request_appointment"/>
+
+    <createIndex
+      tableName="teleconsultation_request"
+      indexName="idx_teleconsultation_request_appointment">
+      <column name="appointment_id"/>
+    </createIndex>
+  </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+    http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="FA000000000085" author="sondos">
+    <createTable tableName="teleconsultation_request">
+      <column name="id" type="bigint" autoIncrement="true">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="patient_id" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="facility_id" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="department_id" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="chief_complaint" type="text">
+        <constraints nullable="false"/>
+      </column>
+      <column name="priority" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="status" type="varchar(20)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="encounter_id" type="bigint"/>
+      <column name="progress_note" type="text"/>
+      <column name="requested_at" type="timestamp">
+        <constraints nullable="false"/>
+      </column>
+      <column name="requested_by" type="varchar(50)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="accepted_at" type="timestamp"/>
+      <column name="accepted_by" type="varchar(50)"/>
+      <column name="rejected_at" type="timestamp"/>
+      <column name="rejected_by" type="varchar(50)"/>
+      <column name="rejection_reason" type="varchar(500)"/>
+      <column name="cancelled_at" type="timestamp"/>
+      <column name="cancelled_by" type="varchar(50)"/>
+      <column name="cancellation_reason" type="varchar(500)"/>
+      <column name="call_started_at" type="timestamp"/>
+      <column name="call_started_by" type="varchar(50)"/>
+      <column name="call_ended_at" type="timestamp"/>
+      <column name="call_ended_by" type="varchar(50)"/>
+      <column name="completed_at" type="timestamp"/>
+      <column name="completed_by" type="varchar(50)"/>
+      <column name="created_by" type="varchar(50)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_date" type="timestamp"/>
+      <column name="last_modified_by" type="varchar(50)"/>
+      <column name="last_modified_date" type="timestamp"/>
+    </createTable>
+
+    <addForeignKeyConstraint
+      baseTableName="teleconsultation_request"
+      baseColumnNames="patient_id"
+      referencedTableName="patients"
+      referencedColumnNames="id"
+      constraintName="fk_teleconsultation_request_patient"/>
+
+    <addForeignKeyConstraint
+      baseTableName="teleconsultation_request"
+      baseColumnNames="encounter_id"
+      referencedTableName="patient_encounters"
+      referencedColumnNames="id"
+      constraintName="fk_teleconsultation_request_encounter"/>
+
+    <sql>
+      ALTER TABLE teleconsultation_request
+        ADD CONSTRAINT chk_teleconsultation_request_status
+          CHECK (status IN ('REQUESTED', 'ACCEPTED', 'IN_CALL', 'COMPLETED', 'REJECTED', 'CANCELLED'));
+    </sql>
+  </changeSet>
+
+  <changeSet id="FA000000000086" author="sondos">
+    <createTable tableName="teleconsultation_call_log">
+      <column name="id" type="bigint" autoIncrement="true">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="request_id" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="started_by" type="varchar(50)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="started_at" type="timestamp">
+        <constraints nullable="false"/>
+      </column>
+      <column name="closed_by" type="varchar(50)"/>
+      <column name="closed_at" type="timestamp"/>
+      <column name="created_by" type="varchar(50)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_date" type="timestamp"/>
+      <column name="last_modified_by" type="varchar(50)"/>
+      <column name="last_modified_date" type="timestamp"/>
+    </createTable>
+
+    <addForeignKeyConstraint
+      baseTableName="teleconsultation_call_log"
+      baseColumnNames="request_id"
+      referencedTableName="teleconsultation_request"
+      referencedColumnNames="id"
+      constraintName="fk_teleconsultation_call_log_request"/>
+  </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+      http://www.liquibase.org/xml/ns/dbchangelog
+      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!--
+    Payer decision of each claim item, read from Waseel's claim search (itemList, matched by sequenceNo),
+    and who carries the part the payer did not approve once the claim account is settled.
+  -->
+  <changeSet id="2026111905_claim_item_payer_decision" author="Batool_Bushra">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <columnExists tableName="claim_item" columnName="waseel_status"/>
+      </not>
+    </preConditions>
+
+    <addColumn tableName="claim_item">
+      <column name="waseel_status" type="varchar(50)"/>
+      <column name="approved_amount" type="numeric(19,2)"/>
+      <column name="decision_reason" type="varchar(1000)"/>
+      <column name="shortfall_amount" type="numeric(19,2)"/>
+      <column name="shortfall_responsibility" type="varchar(20)"/>
+    </addColumn>
+  </changeSet>
+</databaseChangeLog>
