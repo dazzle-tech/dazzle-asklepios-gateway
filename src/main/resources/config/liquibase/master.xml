@@ -1482,12 +1482,6 @@
            relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/followup/1795200003_follow_up_episode.xml"
            relativeToChangelogFile="false"/>
-  <include file="config/liquibase/changelog/followup/1795200004_drop_follow_up_payor_plan.xml"
-           relativeToChangelogFile="false"/>
-  <include file="config/liquibase/changelog/followup/1795200005_follow_up_patient_share_rule.xml"
-           relativeToChangelogFile="false"/>
-  <include file="config/liquibase/changelog/followup/1795200006_follow_up_outside_rules.xml"
-           relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/departments/1795200001_teleconsultation_department.xml"
            relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/teleconsultation/1795300001_teleconsultation_request.xml"

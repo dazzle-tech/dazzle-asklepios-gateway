@@ -29,7 +29,6 @@
         <constraints nullable="false"/>
       </column>
       <column name="payor_id" type="bigint"/>
-      <column name="payor_plan_id" type="bigint"/>
       <column name="department_id" type="bigint">
         <constraints nullable="false"/>
       </column>
@@ -79,8 +78,12 @@
     </createIndex>
   </changeSet>
 
-  <!-- Which episode a follow up visit belongs to, and its number in the episode (1 = first follow up). -->
-  <changeSet id="1795200003_patient_encounters_follow_up_episode" author="bushramashaiekh">
+  <!--
+    The episode a follow up visit belongs to, and its number in the episode (1 = first follow up).
+    A follow up outside the Follow Up Setup rules (e.g. after the period) keeps its episode but has
+    no number: it is billed as a regular visit. A number always needs an episode.
+  -->
+  <changeSet id="1795200003_patient_encounters_follow_up_episode" author="Batool_Bushra">
     <addColumn tableName="patient_encounters">
       <column name="follow_up_episode_id" type="bigint"/>
       <column name="follow_up_number" type="int"/>
@@ -91,7 +94,7 @@
     <sql><![CDATA[
       ALTER TABLE patient_encounters
         ADD CONSTRAINT ck_patient_encounters_follow_up_number
-          CHECK ((follow_up_episode_id IS NULL AND follow_up_number IS NULL)
+          CHECK (follow_up_number IS NULL
               OR (follow_up_episode_id IS NOT NULL AND follow_up_number > 0));
       ]]></sql>
     <createIndex indexName="idx_patient_encounters_follow_up_episode" tableName="patient_encounters">

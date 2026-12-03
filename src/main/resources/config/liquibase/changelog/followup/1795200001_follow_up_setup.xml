@@ -6,7 +6,11 @@
     http://www.liquibase.org/xml/ns/dbchangelog
     http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-  <!-- Follow up rules. department_id NULL = all departments; payor_id only for INSURANCE. -->
+  <!--
+    Follow Up Setup: who the rule is for (CASH, or INSURANCE of one payor), the follow up period in days,
+    the department (NULL = all departments), an optional service with its follow up discount, and how many
+    follow ups are allowed.
+  -->
   <changeSet id="1795200001_follow_up_setup" author="Batool_Bushra">
     <createTable tableName="follow_up_setup">
       <column name="id" type="bigint" autoIncrement="true">

@@ -6,26 +6,11 @@
     http://www.liquibase.org/xml/ns/dbchangelog
     http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-  <!-- Optional payor plan on a follow up setup (insurance only; NULL = all plans of the payor). -->
-  <changeSet id="1795200002_follow_up_setup_payor_plan" author="Batool_Bushra">
-    <addColumn tableName="follow_up_setup">
-      <column name="payor_plan_id" type="bigint"/>
-    </addColumn>
-    <addForeignKeyConstraint constraintName="fk_follow_up_setup_payor_plan"
-                             baseTableName="follow_up_setup" baseColumnNames="payor_plan_id"
-                             referencedTableName="payor_plan" referencedColumnNames="id"/>
-    <sql><![CDATA[
-      ALTER TABLE follow_up_setup
-        ADD CONSTRAINT ck_follow_up_setup_plan
-          CHECK (payor_plan_id IS NULL OR billing_type = 'INSURANCE');
-      ]]></sql>
-  </changeSet>
-
   <!--
-    One row per rule type of a follow up setup (e.g. LIMIT_SHARING = SHARED_BALANCE).
+    One row per rule type of a follow up setup (e.g. PATIENT_SHARE = SHARED_MAX_LIMIT).
     Rule types and their allowed options are a fixed catalog in the setup service (FollowUpRuleType).
   -->
-  <changeSet id="1795200002_follow_up_rule" author="bushramashaiekh">
+  <changeSet id="1795200002_follow_up_rule" author="Batool_Bushra">
     <createTable tableName="follow_up_rule">
       <column name="id" type="bigint" autoIncrement="true">
         <constraints nullable="false" primaryKey="true"/>
@@ -60,7 +45,7 @@
     Consultation fee per follow up number (1 = first follow up, 2 = second ...).
     A follow up number without a row is charged the full consultation fee.
   -->
-  <changeSet id="1795200002_follow_up_visit_tier" author="bushramashaiekh">
+  <changeSet id="1795200002_follow_up_visit_tier" author="Batool_Bushra">
     <createTable tableName="follow_up_visit_tier">
       <column name="id" type="bigint" autoIncrement="true">
         <constraints nullable="false" primaryKey="true"/>
