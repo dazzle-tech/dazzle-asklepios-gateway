@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+    http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="FA000000000088" author="sondos">
+    <sql>
+      ALTER TABLE teleconsultation_request
+        DROP CONSTRAINT IF EXISTS chk_teleconsultation_request_status;
+    </sql>
+    <sql>
+      ALTER TABLE teleconsultation_request
+        ADD CONSTRAINT chk_teleconsultation_request_status
+          CHECK (status IN (
+            'REQUESTED',
+            'ACCEPTED',
+            'IN_CALL',
+            'COMPLETED',
+            'REJECTED',
+            'CANCELLED',
+            'NO_SHOW'
+          ));
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>
