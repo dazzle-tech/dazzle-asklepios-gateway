@@ -1476,6 +1476,12 @@
            relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/dentalChart/1795100001_FA_dental_planned_treatment_multi_surface.xml"
            relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/followup/1795200001_follow_up_setup.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/followup/1795200002_follow_up_rules_and_visit_tiers.xml"
+           relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/followup/1795200003_follow_up_episode.xml"
+           relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/departments/1795200001_teleconsultation_department.xml"
            relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/teleconsultation/1795300001_teleconsultation_request.xml"

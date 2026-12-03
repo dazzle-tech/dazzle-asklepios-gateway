@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+    http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!--
+    One row per rule type of a follow up setup (e.g. PATIENT_SHARE = SHARED_MAX_LIMIT).
+    Rule types and their allowed options are a fixed catalog in the setup service (FollowUpRuleType).
+  -->
+  <changeSet id="1795200002_follow_up_rule" author="Batool_Bushra">
+    <createTable tableName="follow_up_rule">
+      <column name="id" type="bigint" autoIncrement="true">
+        <constraints nullable="false" primaryKey="true"/>
+      </column>
+      <column name="follow_up_setup_id" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="rule_type" type="varchar(50)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="rule_option" type="varchar(50)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_by" type="varchar(50)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_date" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+        <constraints nullable="false"/>
+      </column>
+      <column name="last_modified_by" type="varchar(50)"/>
+      <column name="last_modified_date" type="timestamp"/>
+    </createTable>
+    <addForeignKeyConstraint constraintName="fk_follow_up_rule_setup"
+                             baseTableName="follow_up_rule" baseColumnNames="follow_up_setup_id"
+                             referencedTableName="follow_up_setup" referencedColumnNames="id"
+                             onDelete="CASCADE"/>
+    <addUniqueConstraint constraintName="ux_follow_up_rule_setup_type"
+                         tableName="follow_up_rule" columnNames="follow_up_setup_id, rule_type"/>
+  </changeSet>
+
+  <!--
+    Consultation fee per follow up number (1 = first follow up, 2 = second ...).
+    A follow up number without a row is charged the full consultation fee.
+  -->
+  <changeSet id="1795200002_follow_up_visit_tier" author="Batool_Bushra">
+    <createTable tableName="follow_up_visit_tier">
+      <column name="id" type="bigint" autoIncrement="true">
+        <constraints nullable="false" primaryKey="true"/>
+      </column>
+      <column name="follow_up_setup_id" type="bigint">
+        <constraints nullable="false"/>
+      </column>
+      <column name="visit_number" type="int">
+        <constraints nullable="false"/>
+      </column>
+      <column name="fee_mode" type="varchar(30)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="discount_type" type="varchar(30)"/>
+      <column name="discount_value" type="numeric(19,4)"/>
+      <column name="created_by" type="varchar(50)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_date" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+        <constraints nullable="false"/>
+      </column>
+      <column name="last_modified_by" type="varchar(50)"/>
+      <column name="last_modified_date" type="timestamp"/>
+    </createTable>
+    <addForeignKeyConstraint constraintName="fk_follow_up_visit_tier_setup"
+                             baseTableName="follow_up_visit_tier" baseColumnNames="follow_up_setup_id"
+                             referencedTableName="follow_up_setup" referencedColumnNames="id"
+                             onDelete="CASCADE"/>
+    <addUniqueConstraint constraintName="ux_follow_up_visit_tier_setup_number"
+                         tableName="follow_up_visit_tier" columnNames="follow_up_setup_id, visit_number"/>
+    <sql><![CDATA[
+      ALTER TABLE follow_up_visit_tier
+        ADD CONSTRAINT ck_follow_up_visit_tier_number
+          CHECK (visit_number > 0),
+        ADD CONSTRAINT ck_follow_up_visit_tier_fee
+          CHECK ((fee_mode IN ('FULL', 'FREE') AND discount_type IS NULL AND discount_value IS NULL)
+              OR (fee_mode = 'DISCOUNT'
+                  AND discount_type IN ('PERCENTAGE', 'FIXED_AMOUNT')
+                  AND discount_value >= 0
+                  AND (discount_type <> 'PERCENTAGE' OR discount_value <= 100)));
+      ]]></sql>
+  </changeSet>
+
+</databaseChangeLog>
