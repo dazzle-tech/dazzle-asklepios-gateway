@@ -1506,4 +1506,6 @@
            relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/teleconsultation/1795600001_teleconsultation_request_no_show.xml"
            relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/teleconsultation/1795700001_teleconsultation_request_patient_joined.xml"
+           relativeToChangelogFile="false"/>
 </databaseChangeLog>
