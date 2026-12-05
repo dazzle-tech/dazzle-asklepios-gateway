@@ -1504,6 +1504,8 @@
            relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/claim_WaseelIntegration/2026120201_claim_settlement_invoice_claim_type.xml"
            relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/claim_WaseelIntegration/2026120501_diagnosis_onset_date.xml"
+           relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/teleconsultation/1795600001_teleconsultation_request_no_show.xml"
            relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/teleconsultation/1795700001_teleconsultation_request_patient_joined.xml"

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+      http://www.liquibase.org/xml/ns/dbchangelog
+      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!--
+    When the patient's complaint started. The primary diagnosis of an insurance visit records it, and the
+    emergency claim sends it with the diagnosis code as the onset. Older diagnoses have none: the claim
+    review enters it before the claim is sent.
+  -->
+  <changeSet id="2026120501_patient_diagnoses_onset_date" author="Batool_Bushra">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <columnExists tableName="patient_diagnoses" columnName="onset_date"/>
+      </not>
+    </preConditions>
+
+    <addColumn tableName="patient_diagnoses">
+      <column name="onset_date" type="date"/>
+    </addColumn>
+  </changeSet>
+
+  <!-- The claim copy keeps the onset date of the visit diagnosis, and the claim review can correct it. -->
+  <changeSet id="2026120501_claim_encounter_diagnoses_onset_date" author="Batool_Bushra">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <columnExists tableName="claim_encounter_diagnoses" columnName="onset_date"/>
+      </not>
+    </preConditions>
+
+    <addColumn tableName="claim_encounter_diagnoses">
+      <column name="onset_date" type="date"/>
+    </addColumn>
+  </changeSet>
+
+  <!-- The claim review history logs the onset date with the other diagnosis fields. -->
+  <changeSet id="2026120501_claim_encounter_diagnosis_logs_onset_date" author="Batool_Bushra">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <columnExists tableName="claim_encounter_diagnosis_logs" columnName="onset_date"/>
+      </not>
+    </preConditions>
+
+    <addColumn tableName="claim_encounter_diagnosis_logs">
+      <column name="onset_date" type="date"/>
+    </addColumn>
+
+    <sqlFile
+      path="config/liquibase/sql/claim_encounter_diagnosis_log_onset_date.sql"
+      relativeToChangelogFile="false"
+      splitStatements="false"
+      stripComments="false"/>
+  </changeSet>
+
+</databaseChangeLog>
